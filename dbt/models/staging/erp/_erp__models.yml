@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_erp__suppliers
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+  - name: stg_erp__items
+    columns:
+      - name: sku
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests:
+          - relationships:
+              to: ref('stg_erp__suppliers')
+              field: supplier_id
+  - name: stg_erp__purchase_orders
+    columns:
+      - name: po_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: [open, partially_received, closed]
+  - name: stg_erp__po_lines
+    columns:
+      - name: po_line_id
+        data_tests: [unique, not_null]
+      - name: po_id
+        data_tests:
+          - relationships:
+              to: ref('stg_erp__purchase_orders')
+              field: po_id
+      - name: sku
+        data_tests:
+          - relationships:
+              to: ref('stg_erp__items')
+              field: sku
+    data_tests:
+      - expression_is_true:
+          expression: "qty_ordered > 0"

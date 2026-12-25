@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: rpt_stockouts_monthly
+    description: Stock-out days and estimated lost units, revenue and margin per SKU, warehouse and month.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [stock_month, warehouse_id, sku]
+  - name: rpt_inventory_health
+    description: Turnover, days of inventory, working capital tied up in stock and ABC/XYZ class per SKU and warehouse.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [warehouse_id, sku]
+    columns:
+      - name: abc_class
+        data_tests:
+          - accepted_values:
+              values: [A, B, C]
+      - name: xyz_class
+        data_tests:
+          - accepted_values:
+              values: [X, Y, Z]
+  - name: rpt_reorder_recommendations
+    description: Safety stock and reorder point per SKU and warehouse from demand and lead-time variability.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [warehouse_id, sku]
+      - expression_is_true:
+          expression: "reorder_point >= safety_stock"

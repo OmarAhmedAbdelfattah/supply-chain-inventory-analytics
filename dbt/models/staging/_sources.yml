@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Landing tables. Files and ERP extracts arrive as text columns plus load metadata.
+    loaded_at_field: _loaded_at::timestamptz
+    tables:
+      - name: erp_suppliers
+        description: Supplier master from the ERP (incremental extract on updated_at).
+      - name: erp_items
+        description: Item master from the ERP (incremental extract on updated_at).
+      - name: erp_purchase_orders
+        description: PO headers; a PO appears again in the extract every time its status changes.
+      - name: erp_po_lines
+        description: PO lines; a line appears again every time a receipt changes its status.
+      - name: wms_goods_receipts
+        description: Daily WMS export of goods receipts (Parquet). Rows can be re-sent in the next file.
+      - name: wms_stock_snapshots
+        description: Closing book stock per warehouse and SKU, one Parquet file per day.
+      - name: wms_outbound_shipments
+        description: Units shipped to customers per warehouse, SKU and day (Parquet).
+      - name: portal_shipment_confirmations
+        description: Supplier portal CSV, one row per confirmed shipment with expected arrival.
+      - name: ingestion_log
+      - name: schema_registry
+
+  - name: audit
+    schema: audit
+    tables:
+      - name: dbt_invocations
+      - name: dbt_node_results

@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_wms__goods_receipts
+    description: One row per receipt id; `is_duplicate_scan` marks a second scan of the same physical receipt.
+    columns:
+      - name: receipt_id
+        data_tests: [unique, not_null]
+      - name: receipt_type
+        data_tests:
+          - accepted_values:
+              values: [po, correction]
+      - name: po_line_id
+        data_tests:
+          - relationships:
+              to: ref('stg_erp__po_lines')
+              field: po_line_id
+  - name: stg_wms__stock_snapshots
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [snapshot_date, warehouse_id, sku]
+      - expression_is_true:
+          name: book_stock_is_not_negative
+          expression: "on_hand_qty >= 0"
+          config:
+            severity: error
+            warn_if: ">0"
+            error_if: ">50"
+  - name: stg_wms__outbound_shipments
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [ship_date, warehouse_id, sku]

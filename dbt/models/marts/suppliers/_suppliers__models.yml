@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: rpt_supplier_otif_monthly
+    description: On-time, in-full and OTIF rates per supplier and promised month.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [supplier_id, promised_month]
+      - expression_is_true:
+          expression: "otif_pct <= on_time_pct and otif_pct <= in_full_pct"
+  - name: rpt_supplier_lead_time
+    description: Average lead time, standard deviation, CV and P90 per supplier and order quarter.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [supplier_id, order_quarter]

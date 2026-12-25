@@ -1,0 +1,9 @@
+source_name,raw_table,expected_frequency,warn_after_hours,error_after_hours,owner
+wms_receipts,wms_goods_receipts,daily,26,48,warehouse-ops
+wms_snapshots,wms_stock_snapshots,daily,26,48,warehouse-ops
+wms_outbound,wms_outbound_shipments,daily,26,48,warehouse-ops
+portal_confirmations,portal_shipment_confirmations,daily,30,54,procurement
+erp_suppliers,erp_suppliers,on_change,8760,17520,procurement
+erp_items,erp_items,on_change,8760,17520,procurement
+erp_purchase_orders,erp_purchase_orders,daily,26,48,procurement
+erp_po_lines,erp_po_lines,daily,26,48,procurement

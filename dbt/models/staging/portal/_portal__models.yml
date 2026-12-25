@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_portal__shipment_confirmations
+    columns:
+      - name: confirmation_id
+        data_tests: [unique, not_null]
+      - name: po_line_id
+        data_tests:
+          - relationships:
+              to: ref('stg_erp__po_lines')
+              field: po_line_id

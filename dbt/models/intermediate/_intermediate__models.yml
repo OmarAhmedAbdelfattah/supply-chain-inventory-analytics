@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_receipts__by_po_line
+    columns:
+      - name: po_line_id
+        data_tests: [unique, not_null]
+  - name: int_inventory__daily
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [stock_date, warehouse_id, sku]

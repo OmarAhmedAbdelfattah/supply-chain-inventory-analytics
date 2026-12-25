@@ -1,0 +1,8 @@
+version: 2
+
+seeds:
+  - name: source_freshness_slas
+    description: Expected load frequency and freshness thresholds per source.
+    columns:
+      - name: source_name
+        data_tests: [unique, not_null]

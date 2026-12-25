@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dq_issues
+    description: Duplicate receipts, negative book stock and partial deliveries detected in the sources.
+    columns:
+      - name: issue_type
+        data_tests:
+          - accepted_values:
+              values: [duplicate_receipt, negative_stock, partial_delivery]
+  - name: dq_issue_summary
+    columns:
+      - name: issue_type
+        data_tests: [unique]

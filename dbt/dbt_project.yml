@@ -1,0 +1,54 @@
+name: supply_chain_analytics
+version: "1.0.0"
+config-version: 2
+
+flags:
+  send_anonymous_usage_stats: false
+profile: supply_chain_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # service level for safety stock; z = 1.65 covers 95% of lead-time demand
+  service_level_z: 1.65
+  # receipts of the same PO line and quantity this close together are one physical receipt scanned twice
+  duplicate_scan_seconds: 120
+  # days of demand history behind the lost-sales baseline
+  baseline_days: 28
+  pipeline_run_id: "{{ env_var('PIPELINE_RUN_ID', 'manual') }}"
+
+on-run-start:
+  - "{{ create_audit_tables() }}"
+on-run-end:
+  - "{{ log_run_results(results) }}"
+
+seeds:
+  supply_chain_analytics:
+    +schema: reference
+
+models:
+  supply_chain_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +materialized: table
+      core:
+        +schema: core
+      suppliers:
+        +schema: suppliers
+      inventory:
+        +schema: inventory
+      quality:
+        +schema: quality
+    observability:
+      +schema: observability
+      +materialized: view
