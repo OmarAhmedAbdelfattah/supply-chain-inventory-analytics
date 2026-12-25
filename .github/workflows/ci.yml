@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      warehouse:
+        image: postgres:16
+        env:
+          POSTGRES_USER: warehouse
+          POSTGRES_PASSWORD: warehouse
+          POSTGRES_DB: supply_chain
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U warehouse" --health-interval 5s --health-retries 10
+
+    env:
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_DB: supply_chain
+      DBT_PROFILES_DIR: dbt
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Create the ERP source database
+        run: PGPASSWORD=warehouse psql -h localhost -U warehouse -d supply_chain -c "create database erp"
+
+      - name: Pyflakes
+        run: python -m pyflakes ingestion pipeline airflow/dags scripts
+
+      - name: Unpack the source files
+        run: python -m pipeline unpack
+
+      - name: Bootstrap through 2026-11-25 (full build + tests)
+        run: python -m pipeline bootstrap --through 2026-11-25
+
+      - name: Two daily incremental runs
+        run: |
+          python -m pipeline daily
+          python -m pipeline daily
+
+      - name: Incremental model matches a full rebuild
+        run: python -m scripts.check_incremental_matches_full
+
+      - name: Lint SQL
+        working-directory: dbt
+        run: sqlfluff lint models tests --format github-annotation-native
+        env:
+          DBT_PROFILES_DIR: .
+
+      - name: Pipeline health
+        run: python -m scripts.print_pipeline_health
